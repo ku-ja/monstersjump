@@ -1,8 +1,11 @@
 import * as THREE from "three";
 import { MindARThree } from "./vendor/mindar-image-three.prod.js";
+import { music } from "./music.js";
 
 const FULL_SPEED = Math.PI * 1.2; // ラジアン/秒
 const SPIN_UP = 1.5; // 大きいほど早く最高速になる
+const HINT_SCAN = "ディスクを画面いっぱいに映してね";
+const HINT_END = "おしまい！もう一度聴くときは、いったん外してかざしてね";
 
 const startScreen = document.getElementById("start");
 const startButton = document.getElementById("startButton");
@@ -81,6 +84,7 @@ async function start() {
   startButton.disabled = true;
   startButton.textContent = "準備中…";
   errorBox.hidden = true;
+  music.unlock();
 
   let ar;
   try {
@@ -106,12 +110,19 @@ async function start() {
     let speed = 0;
     anchor.onTargetFound = () => {
       playing = true;
-      hint.hidden = true;
+      music.start();
+      hint.hidden = !music.finished;
     };
     anchor.onTargetLost = () => {
       playing = false;
+      music.stopSoon();
       speed = 0;
       disc.rotation.z = 0; // 次に見つけたときは実物と同じ向きから回り始める
+      hint.textContent = HINT_SCAN;
+      hint.hidden = false;
+    };
+    music.onFinished = () => {
+      hint.textContent = HINT_END;
       hint.hidden = false;
     };
 
@@ -121,14 +132,15 @@ async function start() {
     renderer.setAnimationLoop(() => {
       const dt = Math.min(clock.getDelta(), 0.1);
       if (playing) {
-        speed += (FULL_SPEED - speed) * (1 - Math.exp(-SPIN_UP * dt));
+        const target = music.finished ? 0 : FULL_SPEED;
+        speed += (target - speed) * (1 - Math.exp(-SPIN_UP * dt));
         disc.rotation.z -= speed * dt; // 時計回り
       }
       renderer.render(scene, camera);
     });
 
     startScreen.hidden = true;
-    hint.textContent = "ディスクを画面いっぱいに映してね";
+    hint.textContent = HINT_SCAN;
     hint.hidden = playing;
   } catch (error) {
     console.error(error);

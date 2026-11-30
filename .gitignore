@@ -10,3 +10,5 @@
 *.aac
 .DS_Store
 Thumbs.db
+# 公開すると決めた音源だけ入れる
+!/assets/music.m4a
