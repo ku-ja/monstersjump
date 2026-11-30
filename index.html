@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#120d10">
 <title>Monsters Jump!</title>
 <meta name="robots" content="noindex">
 <link rel="icon" href="assets/disc.png">
@@ -17,15 +18,28 @@
 <body>
 <div id="ar"></div>
 
+<div id="reticle" aria-hidden="true"></div>
+
+<div id="nowPlaying">
+  <p class="song">Don’t stop me now</p>
+  <p class="artist">Monsters Jump!</p>
+  <div class="bar"><div id="progress"></div></div>
+</div>
+
+<div id="hint" role="status" hidden></div>
+
 <main id="start">
-  <img src="assets/disc.png" alt="" width="240" height="240">
-  <h1>Monsters Jump!</h1>
-  <p>ケースを開いて、ディスクにカメラをかざしてね</p>
+  <div class="album">
+    <img class="album-disc" src="assets/disc.png" alt="">
+    <div class="album-case"><img src="assets/cover.jpg" alt="Don’t stop me now のジャケット。赤いステージでの演奏風景"></div>
+  </div>
+  <div class="title">
+    <h1>Monsters Jump!</h1>
+    <p>ケースを開いて、ディスクにかざしてね</p>
+  </div>
   <button id="startButton" type="button">はじめる</button>
   <p id="error" role="alert" hidden></p>
 </main>
-
-<div id="hint" role="status" hidden></div>
 
 <script type="module" src="app.js"></script>
 </body>

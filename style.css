@@ -1,3 +1,9 @@
+:root {
+  --ink: #120d10;
+  --yellow: #f2dd3b;
+  --paper: #fff6ee;
+}
+
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
 
@@ -5,43 +11,119 @@ html, body {
   margin: 0;
   height: 100%;
   overflow: hidden;
-  background: #17151a;
-  color: #fff;
-  font-family: "Hiragino Maru Gothic ProN", "BIZ UDPGothic", system-ui, sans-serif;
+  background: var(--ink);
+  color: var(--paper);
+  font-family: "Hiragino Sans", "Yu Gothic UI", "Noto Sans JP", system-ui, sans-serif;
 }
+h1, p { margin: 0; }
 
 #ar { position: fixed; inset: 0; overflow: hidden; }
 
+/* 表紙 */
 #start {
   position: fixed;
   inset: 0;
+  isolation: isolate;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 20px;
-  padding: 24px;
+  gap: clamp(20px, 4.5vh, 44px);
+  padding: max(24px, env(safe-area-inset-top)) 24px max(24px, env(safe-area-inset-bottom));
+  overflow: hidden;
   text-align: center;
-  background: linear-gradient(#17151a 0 12%, #c5202f 12% 88%, #17151a 88%);
+  background: var(--ink);
+  transition: opacity 0.9s ease, visibility 0.9s;
 }
-#start img { width: min(58vw, 34vh); height: auto; animation: spin 6s linear infinite; }
-#start h1 { margin: 0; font-size: 2rem; letter-spacing: 0.04em; }
-#start p { margin: 0; line-height: 1.6; }
-#error { max-width: 26em; padding: 12px 16px; border-radius: 8px; background: #17151a; }
+#start::before {
+  content: "";
+  position: absolute;
+  inset: -15%;
+  z-index: -1;
+  background: url("assets/cover.jpg") center / cover;
+  filter: blur(48px) brightness(0.5) saturate(1.2);
+}
+#start::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: radial-gradient(circle at 50% 38%, transparent 15%, rgb(18 13 16 / 85%) 85%);
+}
+#start.leaving { opacity: 0; visibility: hidden; pointer-events: none; }
+
+.album {
+  --size: min(62vw, 42vh);
+  position: relative;
+  flex: none;
+  width: var(--size);
+  height: var(--size);
+  transform: translateX(calc(var(--size) * -0.14));
+}
+.album-case {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: 4px;
+  box-shadow: 0 24px 60px rgb(0 0 0 / 60%), 0 0 0 1px rgb(255 255 255 / 14%);
+}
+.album-case img { display: block; width: 101.5%; height: 100%; object-fit: cover; }
+.album-case::after { /* ケースのつや */
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(115deg, rgb(255 255 255 / 20%), transparent 32%, transparent 70%, rgb(255 255 255 / 8%));
+}
+.album-disc {
+  position: absolute;
+  inset: 3%;
+  width: 94%;
+  height: 94%;
+  translate: 34% 0;
+  animation: slide-out 1.4s cubic-bezier(0.2, 0.8, 0.2, 1) both, spin 9s linear infinite;
+}
+
+.title { display: grid; gap: 12px; }
+#start h1 {
+  padding-left: 0.28em; /* 字間の分だけ中央からずれるのを直す */
+  font-size: clamp(1.05rem, 5vw, 1.6rem);
+  font-weight: 300;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+#start .title p { font-size: 0.9rem; line-height: 1.6; opacity: 0.85; }
+#error { max-width: 26em; padding: 12px 16px; border-radius: 8px; background: rgb(18 13 16 / 85%); line-height: 1.6; }
 
 #startButton {
-  padding: 16px 48px;
+  padding: 15px 52px;
   border: 0;
   border-radius: 999px;
-  background: #f2dd3b;
-  color: #17151a;
+  background: var(--yellow);
+  color: var(--ink);
   font: inherit;
-  font-size: 1.2rem;
   font-weight: 700;
+  letter-spacing: 0.1em;
   cursor: pointer;
 }
 #startButton:disabled { opacity: 0.6; cursor: default; }
-#startButton:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+#startButton:focus-visible { outline: 3px solid var(--paper); outline-offset: 4px; }
+
+/* ディスクを探しているときの目印 */
+#reticle {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  width: min(64vw, 50vh);
+  aspect-ratio: 1;
+  border: 2px solid rgb(255 246 238 / 80%);
+  border-radius: 50%;
+  translate: -50% -50%;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.5s;
+}
+#reticle.show { opacity: 1; animation: breathe 2.4s ease-in-out infinite; }
 
 #hint {
   position: fixed;
@@ -51,10 +133,40 @@ html, body {
   width: max-content;
   max-width: 90vw;
   padding: 10px 20px;
-  text-align: center;
   border-radius: 999px;
-  background: rgb(23 21 26 / 80%);
+  background: rgb(18 13 16 / 75%);
+  font-size: 0.9rem;
+  line-height: 1.5;
+  text-align: center;
 }
 
-@keyframes spin { to { transform: rotate(360deg); } }
-@media (prefers-reduced-motion: reduce) { #start img { animation: none; } }
+/* 再生中の曲名 */
+#nowPlaying {
+  position: fixed;
+  inset: auto 0 0;
+  padding: 0 32px calc(36px + env(safe-area-inset-bottom));
+  text-align: center;
+  opacity: 0;
+  translate: 0 12px;
+  pointer-events: none;
+  transition: opacity 0.8s, translate 0.8s;
+}
+#nowPlaying.show { opacity: 1; translate: 0 0; }
+.song { font-family: "Snell Roundhand", "Segoe Script", "Dancing Script", cursive; font-size: 1.7rem; }
+.artist { margin-top: 4px; padding-left: 0.28em; font-size: 0.72rem; letter-spacing: 0.28em; text-transform: uppercase; opacity: 0.85; }
+.bar { width: min(260px, 70vw); height: 2px; margin: 16px auto 0; background: rgb(255 246 238 / 25%); }
+#progress { height: 100%; background: var(--yellow); transform: scaleX(0); transform-origin: left; }
+
+@keyframes spin { to { rotate: 360deg; } }
+@keyframes slide-out { from { translate: 0 0; } }
+@keyframes breathe { 50% { scale: 1.04; opacity: 0.5; } }
+@media (orientation: landscape) and (max-height: 520px) {
+  #start { display: grid; grid-template-columns: auto auto; justify-content: center; align-content: center; column-gap: 20vh; row-gap: 20px; }
+  .album { --size: min(34vw, 62vh); grid-row: 1 / span 2; }
+  #start .title { align-self: end; }
+  #startButton { align-self: start; justify-self: center; }
+  #error { grid-column: 1 / -1; justify-self: center; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .album-disc, #reticle.show { animation: none; }
+}

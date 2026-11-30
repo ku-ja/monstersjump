@@ -1,16 +1,20 @@
 import * as THREE from "three";
 import { MindARThree } from "./vendor/mindar-image-three.prod.js";
 import { music } from "./music.js";
+import { createMood } from "./mood.js";
 
 const FULL_SPEED = Math.PI * 1.2; // ラジアン/秒
 const SPIN_UP = 1.5; // 大きいほど早く最高速になる
-const HINT_SCAN = "ディスクを画面いっぱいに映してね";
+const HINT_SCAN = "ディスクを丸に合わせてね";
 const HINT_END = "おしまい！もう一度聴くときは、いったん外してかざしてね";
 
 const startScreen = document.getElementById("start");
 const startButton = document.getElementById("startButton");
 const errorBox = document.getElementById("error");
 const hint = document.getElementById("hint");
+const reticle = document.getElementById("reticle");
+const nowPlaying = document.getElementById("nowPlaying");
+const progress = document.getElementById("progress");
 
 // 小さいディスクを認識しやすいよう、MindARの既定より高い解像度のカメラ映像を使う
 function requestHigherResolution() {
@@ -105,26 +109,31 @@ async function start() {
     anchor.group.add(disc);
     const shine = createShine();
     if (shine) anchor.group.add(shine);
+    const mood = createMood(ar, anchor);
 
     let playing = false;
     let speed = 0;
+    let scanning = false; // 表紙が消えて、カメラの画面になったか
+    const showStatus = () => {
+      const sounding = playing && !music.finished;
+      hint.textContent = playing ? HINT_END : HINT_SCAN;
+      hint.hidden = !scanning || sounding;
+      reticle.classList.toggle("show", scanning && !playing);
+      nowPlaying.classList.toggle("show", scanning && sounding);
+    };
     anchor.onTargetFound = () => {
       playing = true;
       music.start();
-      hint.hidden = !music.finished;
+      showStatus();
     };
     anchor.onTargetLost = () => {
       playing = false;
       music.stopSoon();
       speed = 0;
       disc.rotation.z = 0; // 次に見つけたときは実物と同じ向きから回り始める
-      hint.textContent = HINT_SCAN;
-      hint.hidden = false;
+      showStatus();
     };
-    music.onFinished = () => {
-      hint.textContent = HINT_END;
-      hint.hidden = false;
-    };
+    music.onFinished = showStatus;
 
     await ar.start();
 
@@ -136,12 +145,15 @@ async function start() {
         speed += (target - speed) * (1 - Math.exp(-SPIN_UP * dt));
         disc.rotation.z -= speed * dt; // 時計回り
       }
+      const { currentTime, duration, paused } = music.audio;
+      mood.update(dt, clock.elapsedTime, playing, !paused, currentTime);
+      progress.style.transform = `scaleX(${duration ? currentTime / duration : 0})`;
       renderer.render(scene, camera);
     });
 
-    startScreen.hidden = true;
-    hint.textContent = HINT_SCAN;
-    hint.hidden = playing;
+    startScreen.classList.add("leaving");
+    scanning = true;
+    showStatus();
   } catch (error) {
     console.error(error);
     ar?.renderer.setAnimationLoop(null);
