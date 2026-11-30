@@ -1,0 +1,12 @@
+# 動画・音源は、公開方法を決めるまで入れない
+*.mp4
+*.mov
+*.m4v
+*.avi
+*.mts
+*.m4a
+*.mp3
+*.wav
+*.aac
+.DS_Store
+Thumbs.db

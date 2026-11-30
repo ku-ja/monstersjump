@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>認識データを作る</title>
+</head>
+<body>
+<h1>認識データを作る</h1>
+<p>assets/target.png を差し替えたら、ここで作り直した disc.mind を assets に置きます。</p>
+<button id="go" type="button">作る</button>
+<p id="status" role="status"></p>
+<script type="module">
+import { Compiler } from "../vendor/mindar-image.prod.js";
+
+const status = document.getElementById("status");
+window.compileTarget = async () => {
+  const image = new Image();
+  image.src = "../assets/target.png?" + Date.now();
+  await image.decode();
+  const compiler = new Compiler();
+  await compiler.compileImageTargets([image], (p) => { status.textContent = p.toFixed(0) + "%"; });
+  status.textContent = "できました";
+  window.compiledData = compiler.data;
+  return compiler.exportData();
+};
+document.getElementById("go").addEventListener("click", async () => {
+  const bytes = await window.compileTarget();
+  const link = document.createElement("a");
+  link.href = URL.createObjectURL(new Blob([bytes]));
+  link.download = "disc.mind";
+  link.click();
+});
+</script>
+</body>
+</html>
