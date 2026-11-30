@@ -40,7 +40,7 @@ h1, p { margin: 0; }
   position: absolute;
   inset: -15%;
   z-index: -1;
-  background: url("assets/cover.jpg") center / cover;
+  background: url("assets/cover.jpg?v=2") center / cover;
   filter: blur(48px) brightness(0.5) saturate(1.2);
 }
 #start::after {
@@ -67,12 +67,12 @@ h1, p { margin: 0; }
   border-radius: 4px;
   box-shadow: 0 24px 60px rgb(0 0 0 / 60%), 0 0 0 1px rgb(255 255 255 / 14%);
 }
-.album-case img { display: block; width: 101.5%; height: 100%; object-fit: cover; }
+.album-case img { display: block; width: 100%; height: 100%; object-fit: cover; }
 .album-case::after { /* ケースのつや */
   content: "";
   position: absolute;
   inset: 0;
-  background: linear-gradient(115deg, rgb(255 255 255 / 20%), transparent 32%, transparent 70%, rgb(255 255 255 / 8%));
+  background: linear-gradient(115deg, rgb(255 255 255 / 12%), transparent 30%);
 }
 .album-disc {
   position: absolute;
